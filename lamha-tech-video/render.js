@@ -13,7 +13,7 @@ const path = require('path');
   const D = await page.evaluate(() => window.DURATION);
   if (preview) {
     const out = process.argv[3];
-    for (const t of [2.5, 9.5, 16, 24.5, 31, 38, 44]) {
+    for (const t of [3, 9.5, 16, 24.5, 31.5, 38, 45]) {
       await page.evaluate(t => render(t), t);
       await page.screenshot({ path: `${out}/f_${t}.jpg`, type: 'jpeg', quality: 80 });
     }
