@@ -3,6 +3,14 @@ node_modules
 out
 .env
 .env*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.bak
+*.sql.gz
+*.orig
+*.swp
 .data
 
 

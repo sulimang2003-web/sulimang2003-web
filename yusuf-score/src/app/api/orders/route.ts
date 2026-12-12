@@ -2,11 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { repo, OrderError } from "@/lib/data";
 import { orderSchema } from "@/lib/validation";
 import { clientIp, jsonError, limit, sameOrigin } from "@/lib/http";
+import { secLog } from "@/lib/log";
 import type { Utm } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
-  if (!sameOrigin(req)) return jsonError("forbidden", 403);
-  if (!limit(`order:${clientIp(req)}`, 8, 10 * 60 * 1000)) return jsonError("rate_limited", 429);
+  if (!sameOrigin(req)) { secLog("csrf_blocked", { route: "orders" }); return jsonError("forbidden", 403); }
+  if (!limit(`order:${clientIp(req)}`, 8, 10 * 60 * 1000)) { secLog("rate_limited", { route: "orders", ip: clientIp(req) }); return jsonError("rate_limited", 429); }
 
   const parsed = orderSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return jsonError("invalid_input", 400);
@@ -23,6 +24,7 @@ export async function POST(req: NextRequest) {
   const { consent: _c, ...input } = parsed.data; // eslint-disable-line @typescript-eslint/no-unused-vars
   try {
     const order = await repo().createOrder({ ...input, utm });
+    secLog("order_created", { number: order.number, totalMinor: order.totalMinor, channel: order.channel });
     // Return only what the customer needs to see.
     return NextResponse.json({
       order: {
@@ -32,7 +34,7 @@ export async function POST(req: NextRequest) {
       },
     }, { status: 201 });
   } catch (e) {
-    if (e instanceof OrderError) return jsonError(e.code, 409);
+    if (e instanceof OrderError) { secLog("order_rejected", { code: e.code }); return jsonError(e.code, 409); }
     console.error("createOrder failed", e);
     return jsonError("server_error", 500);
   }

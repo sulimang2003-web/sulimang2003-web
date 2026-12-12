@@ -37,7 +37,7 @@ export const productSchema = z.object({
   categoryId: z.string().max(40).nullable(),
   priceMinor: z.number().int().min(0).max(100_000_000),
   compareAtMinor: z.number().int().min(0).max(100_000_000).nullable().optional(),
-  images: z.array(z.string().max(500).regex(/^(\/|https:\/\/)/)).max(12),
+  images: z.array(z.string().max(500).regex(/^(\/(?!\/)|https:\/\/)/)).max(12),
   colors: z
     .array(z.object({ code: z.string().regex(/^[a-z0-9-]{1,40}$/), hex: z.string().regex(/^#[0-9a-fA-F]{6}$/), name: z.object({ ar: text(40), tr: text(40), en: z.string().max(40).optional() }) }))
     .max(20),

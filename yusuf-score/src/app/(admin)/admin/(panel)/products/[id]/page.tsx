@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { repo } from "@/lib/data";
+import { requireAdmin } from "@/lib/auth";
 import { PageTitle } from "@/components/admin/card";
 import { ProductForm } from "@/components/admin/product-form";
 import { ConfirmButton } from "@/components/admin/ui";
 import { deleteProduct } from "../../../actions";
 
 export default async function EditProduct({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
+  await requireAdmin(); // defence in depth: never rely on the layout/proxy alone
   const { id } = await params;
   const r = repo();
   const [p, cats] = await Promise.all([r.getProductById(id), r.listCategories()]);

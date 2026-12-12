@@ -17,7 +17,20 @@ import { SESSION_COOKIE, verifySession } from "./session";
 export { SESSION_COOKIE, signSession, verifySession, MAX_AGE } from "./session";
 
 export async function getAdmin() {
-  return verifySession((await cookies()).get(SESSION_COOKIE)?.value);
+  const s = verifySession((await cookies()).get(SESSION_COOKIE)?.value);
+  if (!s) return null;
+  // Supabase mode: re-check on the server that the account is STILL an admin (revoked admins lose access immediately,
+  // instead of keeping a valid 8h cookie).
+  if (isSupabaseConfigured() && s.sub !== "demo-owner") {
+    try {
+      const svc = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+      const { data } = await svc.from("admins").select("user_id").eq("user_id", s.sub).maybeSingle();
+      if (!data) return null;
+    } catch {
+      return null; // fail closed
+    }
+  }
+  return s;
 }
 
 export async function requireAdmin() {
@@ -28,11 +41,12 @@ export async function requireAdmin() {
 
 // ── Brute-force protection (per-instance; use Redis/Upstash for multi-instance) ──
 const attempts = new Map<string, { n: number; until: number }>();
-export function rateLimited(key: string) {
+export function rateLimited(key: string, max = 5) {
   const a = attempts.get(key);
-  return !!a && a.n >= 5 && a.until > Date.now();
+  return !!a && a.n >= max && a.until > Date.now();
 }
 export function recordFailure(key: string) {
+  if (attempts.size > 5000) for (const [k, v] of attempts) if (v.until < Date.now()) attempts.delete(k);
   const a = attempts.get(key);
   const fresh = !a || a.until < Date.now();
   attempts.set(key, { n: fresh ? 1 : a!.n + 1, until: Date.now() + 15 * 60 * 1000 });
@@ -57,6 +71,8 @@ export async function verifyCredentials(email: string, password: string): Promis
   }
   const e = process.env.ADMIN_EMAIL, p = process.env.ADMIN_PASSWORD;
   if (!e || !p) return null;
+  // Production guard: refuse the placeholder / short passwords shipped in .env.example.
+  if (process.env.NODE_ENV === "production" && (p.length < 12 || /^ChangeMe/i.test(p))) return null;
   const ok = safeEq(email.toLowerCase(), e.toLowerCase()) && safeEq(password, p);
   return ok ? { sub: "demo-owner", email: e } : null;
 }

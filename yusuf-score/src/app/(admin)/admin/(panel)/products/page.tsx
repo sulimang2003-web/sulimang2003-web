@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { repo } from "@/lib/data";
+import { requireAdmin } from "@/lib/auth";
 import { formatTRY, t } from "@/lib/format";
 import { Card, PageTitle } from "@/components/admin/card";
 import { toggleProduct } from "../../actions";
 
 export default async function Products({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  await requireAdmin(); // defence in depth: never rely on the layout/proxy alone
   const { q } = await searchParams;
   const r = repo();
   const [products, cats] = await Promise.all([r.listProducts({ includeInactive: true, q: q?.slice(0, 80) }), r.listCategories()]);

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { repo } from "@/lib/data";
+import { requireAdmin } from "@/lib/auth";
 import { formatDate, formatTRY } from "@/lib/format";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/types";
 import { Badge, Card, PageTitle, payLabel, statusLabel } from "@/components/admin/card";
 
 export default async function Orders({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
+  await requireAdmin(); // defence in depth: never rely on the layout/proxy alone
   const sp = await searchParams;
   const status = ORDER_STATUSES.includes(sp.status as OrderStatus) ? (sp.status as OrderStatus) : undefined;
   const orders = await repo().listOrders({ status, q: sp.q?.slice(0, 60) });

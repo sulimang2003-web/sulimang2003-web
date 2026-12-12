@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { repo } from "@/lib/data";
+import { requireAdmin } from "@/lib/auth";
 import { formatDate, formatTRY } from "@/lib/format";
 import { Badge, Card, PageTitle } from "@/components/admin/card";
 import { RevenueChart } from "@/components/admin/revenue-chart";
 
 export default async function Dashboard() {
+  await requireAdmin(); // defence in depth: never rely on the layout/proxy alone
   const r = repo();
   const [s, recent] = await Promise.all([r.stats(), r.listOrders({ limit: 6 })]);
   const kpis = [

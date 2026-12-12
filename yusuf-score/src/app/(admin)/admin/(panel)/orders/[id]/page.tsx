@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { repo } from "@/lib/data";
+import { requireAdmin } from "@/lib/auth";
 import { formatDate, formatTRY } from "@/lib/format";
 import { ORDER_STATUSES } from "@/lib/types";
 import { waLink } from "@/lib/whatsapp";
@@ -8,6 +9,7 @@ import { ActionForm, Submit } from "@/components/admin/ui";
 import { updateOrder } from "../../../actions";
 
 export default async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin(); // defence in depth: never rely on the layout/proxy alone
   const { id } = await params;
   const r = repo();
   const [o, settings] = await Promise.all([r.getOrder(id), r.getSettings()]);

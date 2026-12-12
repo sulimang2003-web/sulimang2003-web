@@ -1,4 +1,5 @@
 import { repo } from "@/lib/data";
+import { requireAdmin } from "@/lib/auth";
 import { siteUrl } from "@/lib/site";
 import { Card, PageTitle } from "@/components/admin/card";
 import { ActionForm, Submit } from "@/components/admin/ui";
@@ -7,6 +8,7 @@ import { saveSettings } from "../../actions";
 import { paymentProvider } from "@/lib/payments";
 
 export default async function Settings() {
+  await requireAdmin(); // defence in depth: never rely on the layout/proxy alone
   const s = await repo().getSettings();
   const tl = (m: number | null) => (m == null ? "" : m / 100);
   return (

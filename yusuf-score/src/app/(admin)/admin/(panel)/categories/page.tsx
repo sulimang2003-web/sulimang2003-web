@@ -1,4 +1,5 @@
 import { repo } from "@/lib/data";
+import { requireAdmin } from "@/lib/auth";
 import { Card, PageTitle } from "@/components/admin/card";
 import { ActionForm, ConfirmButton, Submit } from "@/components/admin/ui";
 import { deleteCategory, saveCategory } from "../../actions";
@@ -19,6 +20,7 @@ function CategoryFields({ c }: { c?: Category }) {
 }
 
 export default async function Categories() {
+  await requireAdmin(); // defence in depth: never rely on the layout/proxy alone
   const cats = await repo().listCategories();
   return (
     <>

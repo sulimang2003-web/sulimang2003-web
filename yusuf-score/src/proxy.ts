@@ -16,6 +16,15 @@ function pickLocale(req: NextRequest) {
 export function proxy(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
 
+  // ── Force HTTPS in production (edge terminates TLS and reports the original scheme)
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(req.nextUrl.hostname);
+  if (process.env.NODE_ENV === "production" && !local && req.headers.get("x-forwarded-proto") === "http") {
+    const url = req.nextUrl.clone();
+    url.protocol = "https:";
+    url.port = "";
+    return NextResponse.redirect(url, 308);
+  }
+
   // ── Admin: fast reject for missing/invalid session (real check happens server-side too)
   if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
     if (!verifySession(req.cookies.get(SESSION_COOKIE)?.value)) {
@@ -34,7 +43,7 @@ export function proxy(req: NextRequest) {
     res = NextResponse.redirect(url);
   } else {
     res = NextResponse.next();
-    res.cookies.set("ys_locale", first, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+    res.cookies.set("ys_locale", first, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
   }
 
   // ── Campaign attribution: last-touch UTM stored for 30 days, attached to orders
@@ -42,11 +51,11 @@ export function proxy(req: NextRequest) {
     const utm = Object.fromEntries(
       UTM_KEYS.filter((k) => searchParams.has(k)).map((k) => [k.replace("utm_", ""), searchParams.get(k)!.slice(0, 100)]),
     );
-    res.cookies.set("ys_utm", JSON.stringify(utm), { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax" });
+    res.cookies.set("ys_utm", JSON.stringify(utm), { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
   }
   return res;
 }
 
 export const config = {
-  matcher: ["/((?!_next|api|demo|uploads|icons|sw.js|manifest.webmanifest|robots.txt|sitemap.xml|favicon.ico|.*\\..*).*)"],
+  matcher: ["/((?!_next|demo|uploads|icons|sw.js|manifest.webmanifest|robots.txt|sitemap.xml|favicon.ico|.*\\..*).*)"],
 };

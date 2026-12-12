@@ -4,13 +4,22 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
-  clearFailures, rateLimited, recordFailure, requireAdmin, SESSION_COOKIE, sessionCookieOptions, signSession, verifyCredentials,
+  clearFailures, rateLimited, recordFailure, requireAdmin as requireAdminBase, SESSION_COOKIE, sessionCookieOptions, signSession, verifyCredentials,
 } from "@/lib/auth";
 import { repo } from "@/lib/data";
+import { ipFromHeaders } from "@/lib/http";
+import { secLog } from "@/lib/log";
 import { categorySchema, couponSchema, productSchema } from "@/lib/validation";
 import { ORDER_STATUSES, type Product, type StoreSettings } from "@/lib/types";
 
 export type ActionState = { ok?: boolean; error?: string } | null;
+
+/** Every admin mutation: verify the admin on the server, then write an audit line. */
+async function requireAdmin(action: string) {
+  const a = await requireAdminBase();
+  secLog("admin_write", { action, admin: a.sub });
+  return a;
+}
 
 const refresh = () => revalidatePath("/", "layout");
 
@@ -18,27 +27,36 @@ const refresh = () => revalidatePath("/", "layout");
 export async function login(_: ActionState, form: FormData): Promise<ActionState> {
   const email = String(form.get("email") ?? "").trim().slice(0, 120);
   const password = String(form.get("password") ?? "").slice(0, 200);
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0] ?? "local";
+  const ip = ipFromHeaders(await headers());
   const key = `${ip}:${email.toLowerCase()}`;
-  if (rateLimited(key)) return { error: "محاولات كثيرة. حاول بعد ١٥ دقيقة." };
+  const ipKey = `ip:${ip}`;
+  const mailKey = `mail:${email.toLowerCase()}`;
+  // Limit per (ip+email), per ip (20) and per email (10) so rotating one of them does not bypass the limit.
+  if (rateLimited(key) || rateLimited(ipKey, 20) || rateLimited(mailKey, 10)) {
+    secLog("login_blocked", { ip, email });
+    return { error: "محاولات كثيرة. حاول بعد ١٥ دقيقة." };
+  }
   const user = await verifyCredentials(email, password);
   if (!user) {
-    recordFailure(key);
+    recordFailure(key); recordFailure(ipKey); recordFailure(mailKey);
+    secLog("login_failed", { ip, email });
     return { error: "بيانات الدخول غير صحيحة أو الحساب ليس لديه صلاحية إدارة." };
   }
   clearFailures(key);
+  secLog("login_ok", { ip, email: user.email });
   (await cookies()).set(SESSION_COOKIE, signSession(user), sessionCookieOptions);
   redirect("/admin");
 }
 
 export async function logout() {
+  secLog("logout");
   (await cookies()).delete(SESSION_COOKIE);
   redirect("/admin/login");
 }
 
 // ── Products ────────────────────────────────────────────
 export async function saveProduct(_: ActionState, form: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requireAdmin("saveProduct");
   let raw: unknown;
   try { raw = JSON.parse(String(form.get("payload") ?? "")); } catch { return { error: "بيانات غير صالحة" }; }
   const p = productSchema.safeParse(raw);
@@ -63,14 +81,14 @@ export async function saveProduct(_: ActionState, form: FormData): Promise<Actio
 }
 
 export async function deleteProduct(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("deleteProduct");
   await repo().deleteProduct(z.string().max(40).parse(form.get("id")));
   refresh();
   redirect("/admin/products");
 }
 
 export async function toggleProduct(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("toggleProduct");
   const r = repo();
   const p = await r.getProductById(z.string().max(40).parse(form.get("id")));
   if (p) await r.saveProduct({ ...p, active: !p.active });
@@ -79,7 +97,7 @@ export async function toggleProduct(form: FormData) {
 
 // ── Categories ──────────────────────────────────────────
 export async function saveCategory(_: ActionState, form: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requireAdmin("saveCategory");
   const p = categorySchema.safeParse({
     id: form.get("id") || "", slug: form.get("slug"),
     name: { ar: form.get("name_ar"), tr: form.get("name_tr"), en: form.get("name_en") || undefined },
@@ -92,14 +110,14 @@ export async function saveCategory(_: ActionState, form: FormData): Promise<Acti
 }
 
 export async function deleteCategory(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("deleteCategory");
   await repo().deleteCategory(z.string().max(40).parse(form.get("id")));
   refresh();
 }
 
 // ── Orders ──────────────────────────────────────────────
 export async function updateOrder(_: ActionState, form: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requireAdmin("updateOrder");
   const p = z.object({
     id: z.uuid(),
     status: z.enum(ORDER_STATUSES as [string, ...string[]]),
@@ -120,7 +138,7 @@ export async function updateOrder(_: ActionState, form: FormData): Promise<Actio
 
 // ── Coupons ─────────────────────────────────────────────
 export async function saveCoupon(_: ActionState, form: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requireAdmin("saveCoupon");
   const type = form.get("type") === "fixed" ? "fixed" : "percent";
   const value = Number(form.get("value") || 0);
   const p = couponSchema.safeParse({
@@ -146,14 +164,14 @@ export async function saveCoupon(_: ActionState, form: FormData): Promise<Action
 }
 
 export async function deleteCoupon(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("deleteCoupon");
   await repo().deleteCoupon(z.string().max(40).parse(form.get("id")));
   revalidatePath("/admin/coupons");
 }
 
 // ── Settings ────────────────────────────────────────────
 export async function saveSettings(_: ActionState, form: FormData): Promise<ActionState> {
-  await requireAdmin();
+  await requireAdmin("saveSettings");
   const tl = (k: string) => Math.round(Number(form.get(k) || 0) * 100);
   const p = z.object({
     storeName: z.string().trim().min(1).max(60),

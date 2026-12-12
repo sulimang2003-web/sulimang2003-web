@@ -1,10 +1,12 @@
 import { repo } from "@/lib/data";
+import { requireAdmin } from "@/lib/auth";
 import { formatTRY } from "@/lib/format";
 import { Card, PageTitle } from "@/components/admin/card";
 import { ActionForm, ConfirmButton, Submit } from "@/components/admin/ui";
 import { deleteCoupon, saveCoupon } from "../../actions";
 
 export default async function Coupons() {
+  await requireAdmin(); // defence in depth: never rely on the layout/proxy alone
   const coupons = await repo().listCoupons();
   return (
     <>
