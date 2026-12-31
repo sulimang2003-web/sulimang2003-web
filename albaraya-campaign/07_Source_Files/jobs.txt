@@ -1,0 +1,82 @@
+reel11 land 166
+EXPORT 11
+reel02 pull 92
+reel02 twist 104
+reel02 door 104
+EXPORT 02
+STILL posts2 p01
+STILL posts2 p02
+STILL posts2 p03
+STILL posts2 p04
+STILL posts2 p06
+STILL posts2 p07
+STILL posts2 p08
+STILL posts2 p10
+STILL posts2 p12
+reel13 dolly 84
+reel13 donuts 40
+reel13 paint 40
+reel13 reveal 140
+EXPORT 13
+reel07 drip 90
+reel07 duel 76
+reel07 full 130
+EXPORT 07
+STILL covers2 11
+STILL covers2 02
+STILL covers2 13
+STILL covers2 04
+STILL covers2 05
+STILL covers2 07
+STILL covers2 08
+STILL covers2 09
+STILL covers2 10
+STILL covers2 12
+STILL covers2 14
+STILL covers2 15
+reel04 giant 92
+reel04 lift 86
+reel04 match 122
+EXPORT 04
+reel05 vlt 82
+reel05 finger 36
+reel05 helmet 38
+reel05 open 146
+EXPORT 05
+reel08 ride 88
+reel08 home 222
+EXPORT 08
+reel09 fly 150
+reel09 out 150
+EXPORT 09
+reel10 alley 84
+reel10 hall 92
+reel10 open 132
+EXPORT 10
+reel15 zoom 176
+reel15 ride 46
+reel15 loop 106
+EXPORT 15
+STILL stories_ 01
+STILL stories_ 02
+STILL stories_ 03
+STILL stories_ 04
+STILL stories_ 05
+STILL stories_ 06
+STILL stories_ 07
+STILL stories_ 08
+STILL stories_ 09
+STILL stories_ 10
+STILL stories_ 11
+STILL stories_ 12
+STILL stories_ 13
+STILL stories_ 14
+STILL stories_ 15
+reel12 fridge 84
+reel12 tunnel 118
+reel12 exit 118
+EXPORT 12
+reel14 table 150
+reel14 run 58
+reel14 house 108
+EXPORT 14
