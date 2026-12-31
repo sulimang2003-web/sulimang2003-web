@@ -55,10 +55,10 @@ def under(s):
     return fn,[p,c]+S,[(gl.data,'energy'),(c.data.dof,'focus_distance')]
 def arrive(s):
     """match cut: orange fabric -> pull back to the courier at the door"""
-    fn0,o0,d0=reel08.home(s);rm(('tt','tl','tg','ti','ts','arm'));c=bpy.context.scene.camera;c.data.clip_start=.004;lid=[o for o in o0 if o.type=='EMPTY' and o.parent and o.parent.parent and o.parent.parent.name.startswith('cour')][0];l=area((-.7,4.4,2.0),(.11,5.3,1.1),.5,12,(1,.75,.5))
+    fn0,o0,d0=reel08.home(s);rm(('tt','tl','tg','ti','ts','arm'));c=bpy.context.scene.camera;c.data.clip_start=.004;lid=[o for o in o0 if o.type=='EMPTY' and o.parent and o.parent.parent and o.parent.parent.name.startswith('cour')][0];l=area((-.7,4.4,2.0),(.11,5.3,1.1),.5,12,(1,.75,.5));bur=[o for o in bpy.data.objects if o.name.startswith('burger') and o.parent and o.parent.name.startswith('box')][0];bz=bur.location.z
     def fn(f):
-        fn0(196+min(f*.4,24));lid.rotation_euler.x=-1.9*ease_out(26,44,f,3);t=ease_out(3,40,f,2.6);cam_set(c,lerp((.115,4.60,.96),(.02,2.35,1.36),t),lerp((.115,5.1,.96),(.11,5.3,1.12),t),0,(.11,5.05,1.0),.004,f)
-    return fn,o0+[c],d0
+        fn0(196+min(f*.4,24));lid.rotation_euler.x=-1.9*ease_out(26,44,f,3);bur.location.z=bz-.11*(1-ease_out(31,46,f,2));t=ease_out(3,40,f,2.6);cam_set(c,lerp((.115,4.60,.96),(.02,2.35,1.36),t),lerp((.115,5.1,.96),(.11,5.3,1.12),t),0,(.11,5.05,1.0),.004,f)
+    return fn,o0+[c,bur],d0
 def meal():
     """burger, fries, cup on a wooden board by the heater"""
     set_world((.10,.12,.2),.03);wd=wood_();box('tb',(4,3,.06),wd,(0,.3,-.03),bevel=.01);bd=box('bd',(.52,.32,.022),mat('bdm',rough=.5,noisecol=(9,[(.3,(.20,.095,.04)),(.7,(.36,.19,.085))]),bump=(30,.3,.002)),(0,0,.011),bevel=.008,seg=4);b,_=burger(None,.1);b.location=(-.09,-.02,.022);b.rotation_euler.z=.5;f=fries(None);f.location=(.13,-.02,.058);f2=fries(None,7);f2.location=(.16,.05,.05);cp=cup(None,.17);cp.location=(.10,.16,.022);cp.rotation_euler.z=.2

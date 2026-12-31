@@ -34,4 +34,5 @@ HLs=[dict(n=n,i=thumb(D+f'07-Highlights/HL-{i:02d}_{k}.png',f'hl{i}.jpg',360)) f
 im=Image.open(P+'assets/mark_white_hd.png' if os.path.exists(P+'assets/mark_white_hd.png') else P+'assets/logo_white_hd.png').convert('RGBA');im.thumbnail((250,250),1);a=Image.new('RGB',(400,400),(242,100,25));a.paste(im,((400-im.width)//2,(400-im.height)//2),im);a.save(OUT+'media/avatar.png')
 missing=[k for k,v in Fl.items() if not os.path.exists(D+v)];print('missing media:',missing)
 T=open(P+'prev_tpl.html').read().replace('/*DATA*/','const ITEMS='+json.dumps(I_,ensure_ascii=False).replace('</','<\\/')+';const HL='+json.dumps(HLs,ensure_ascii=False)+';')
+T=T.replace('/*WEB*/false','true' if web else 'false')
 open(OUT+'index.html','w').write(T);print(OUT,len(T))

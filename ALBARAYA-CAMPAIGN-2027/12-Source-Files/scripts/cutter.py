@@ -14,7 +14,7 @@ class Clip:
         return s.c[i]
     def at(s,t):
         i=min(max(s.a+(s.n-1-t if s.rev else t),0),s.N-1);lo=max([k for k in s.K if k<=i]);
-        if lo==i:return s.g(i).astype(np.float32)/255
+        if lo==i:return s.g(lo).astype(np.float32)/255
         hi=[k for k in s.K if k>=i]
         if not hi:return s.g(lo).astype(np.float32)/255
         hi=hi[0];u=(i-lo)/(hi-lo);A,B=s.g(lo),s.g(hi);a,b=cv2.cvtColor(A,6),cv2.cvtColor(B,6);F=DIS.calc(a,b,None);G=DIS.calc(b,a,None)
@@ -36,7 +36,8 @@ def cold(y,k,tint=(1.10,1.0,.90)):
     g=y.mean(2,keepdims=True);c=(g+(y-g)*.16)*np.array(tint,np.float32);return y*(1-k)+c*k
 class Pill:
     """end lockup: real logo, order line, handle. plain type on purpose: nothing that looks like a tappable button"""
-    def __init__(s,y,f0):
+    def __init__(s,y,f0,logo=True):
+        s.lg=logo
         from PIL import Image
         s.y,s.f0=y,f0;g=Image.open(P+'assets/logo_white_hd.png').convert('RGBA');h=170;s.l=np.pad(np.asarray(g.resize((int(h*g.width/g.height),h),1)).astype(np.float32)/255,((40,40),(40,40),(0,0)));s.a=line([('للطلب:',WH),('واتساب',OR),('أو',WH),('دايركت',OR)],50,700);s.h=word('@albaraya.delivery7',36,600,WH)
     def draw(s,fr,f):
@@ -45,7 +46,8 @@ class Pill:
             q=eo((f-s.f0-k*4)/12)
             if q>0:
                 sh=np.zeros_like(im);sh[...,3]=cv2.GaussianBlur(im[...,3],(0,0),12)*.7;paste(fr,sh,x,y+4,q);paste(fr,im,x,y+(1-q)*36,q)
-        go(s.l,W/2-s.l.shape[1]/2,s.y-40,0);ws,tw=s.a
+        if s.lg:go(s.l,W/2-s.l.shape[1]/2,s.y-40,0)
+        ws,tw=s.a
         for im,x,w,p in ws:go(im,W/2+tw/2-x-w-p,s.y+196-p,1)
         im,w,p=s.h;go(im,W/2-w/2-p,s.y+274-p,2)
 class Scrim:
@@ -59,26 +61,26 @@ def edl(n):
     """-> clips [(clip,len)], overlays, grade fn"""
     if n=='R01':
         c=['r1a','r1b','r1c','r1d','r1e','r1f'];L=[156,96,66,48,54,102];t=np.cumsum([0]+L)
-        T=[Scrim(230,640,0,66,.35),S_(128,300,3,66,'تخيّل','التل كلها…'),S_(150,330,t[1]+4,t[1]+27,'*أكلك',style='slam'),S_(150,330,t[1]+40,t[1]+58,'*سهرتك',style='slam'),S_(150,330,t[1]+70,t[1]+96,'*حلوياتك',style='slam'),S_(118,300,t[4]+6,t[5]-2,'لباب بيتك',style='wipe'),Scrim(200,560,t[5]+20,t[6],.45),S_(172,290,t[5]+24,t[6]+99,'*بين *إيديك',style='slam',st=7),Scrim(1180,1640,t[5]+44,t[6]+9,.6),Pill(1250,t[5]+50)];return c,L,T,dict(bloom=.45,sat=1.04)
+        T=[Scrim(230,640,0,66,.35),S_(128,300,3,66,'تخيّل','التل كلها…'),S_(150,330,t[1]+4,t[1]+27,'*أكلك',style='slam'),S_(150,330,t[1]+40,t[1]+58,'*سهرتك',style='slam'),S_(150,330,t[1]+70,t[1]+96,'*حلوياتك',style='slam'),S_(118,300,t[4]+6,t[5]-2,'لباب بيتك',style='wipe'),Scrim(120,640,t[5]+20,t[6]+99,.7),S_(172,290,t[5]+24,t[6]+99,'*بين *إيديك',style='slam',st=7),Scrim(1040,1760,t[5]+42,t[6]+99,.88),Pill(1250,t[5]+50)];return c,L,T,dict(bloom=.45,sat=1.04)
     if n=='R02':
         c=['r2a','r2b','r2c','r2d','r2e','r2f'];L=[60,54,84,66,90,78];t=np.cumsum([0]+L)
-        T=[Scrim(230,560,0,58,.5),S_(180,300,4,58,'جوعان؟',style='slam'),Scrim(230,680,t[1],t[2],.5),S_(130,300,t[1]+6,t[2]-1,'ومالك خلق','*تطلع؟'),Scrim(230,680,t[4]+50,t[5],.5),S_(128,300,t[4]+50,t[5]+1,'إنت خليك','محلّك…'),Scrim(230,640,t[5],t[6]+99,.5),S_(128,280,t[5]+4,t[6]+99,'*والبرايا','بتجيبلك!',style='slam',st=5),Scrim(1180,1640,t[5]+26,t[6]+9,.55),Pill(1270,t[5]+30)];return c,L,T,dict(bloom=.5,sat=1.05)
+        T=[Scrim(230,560,0,58,.5),S_(180,300,4,58,'جوعان؟',style='slam'),Scrim(230,680,t[1],t[2],.5),S_(130,300,t[1]+6,t[2]-1,'ومالك خلق','*تطلع؟'),Scrim(230,680,t[4]+50,t[5],.5),S_(128,300,t[4]+50,t[5]+1,'إنت خليك','محلّك…'),Scrim(200,1080,t[5],t[6]+99,.6),S_(128,270,t[5]+4,t[6]+99,'*والبرايا','بتجيبلك!',style='slam',st=5),Pill(700,t[5]+30)];return c,L,T,dict(bloom=.5,sat=1.05)
     if n=='R03':
         c=['r3a','r3b','r3c','r3d','r3e','r3f','r3g'];L=[45,45,54,33,30,60,144];t=np.cumsum([0]+L)
-        T=[S_(150,310,t[1]+4,t[2]-1,'في حدا…'),S_(124,300,t[5]+4,t[6]-1,'*جاهز','لمشوارك',style='slam',st=6),Scrim(1180,1660,t[6]+44,t[7]+9,.6),Pill(1300,t[6]+52),S_(150,290,t[6]+20,t[7]+99,'*البرايا','دليفري',style='slam',st=7)];return c,L,T,dict(bloom=.6,sat=1.05)
+        T=[S_(150,1290,t[1]+4,t[2]-1,'في حدا…'),Scrim(1250,1780,t[5],t[6],.55),S_(104,1425,t[5]+4,t[6]-1,'*جاهز لمشوارك',style='slam',st=6),Scrim(1340,1740,t[6]+44,t[7]+99,.75),Pill(1262,t[6]+52,False),S_(124,290,t[6]+20,t[7]+99,'*البرايا دليفري',style='slam',st=7)];return c,L,T,dict(bloom=.6,sat=1.05)
     if n=='R04':
         c=['r4a','r4b','r4c','r4d','r4e'];L=[96,66,60,84,90];t=np.cumsum([0]+L)
-        T=[Scrim(210,620,0,92,.45),S_(122,280,3,92,'لا تتفرّج','وإنت *جوعان!',style='slam',st=4),S_(128,300,t[4]+4,t[4]+40,'عبالك','*شي *حلو؟'),Scrim(230,640,t[4],t[5]+99,.5),S_(128,300,t[4]+42,t[5]+99,'*البرايا','بتجيبلك',style='slam',st=5),Scrim(1230,1680,t[4]+52,t[5]+99,.55),Pill(1310,t[4]+56)];return c,L,T,dict(bloom=.5,sat=1.08)
+        T=[Scrim(210,620,0,92,.45),S_(122,280,3,92,'لا تتفرّج','وإنت *جوعان!',style='slam',st=4),S_(112,255,t[4]+4,t[4]+36,'عبالك *شي *حلو؟'),Scrim(120,820,t[4]+44,t[5]+99,.82),S_(124,270,t[4]+46,t[5]+99,'*البرايا بتجيبلك',style='slam',st=5),Pill(300,t[4]+54,False)];return c,L,T,dict(bloom=.5,sat=1.08)
     if n=='R05':
         c=['r5a','r5b','r5c','r5d','r5e','r5f'];L=[72,78,66,84,81,90];t=np.cumsum([0]+L)
-        T=[Scrim(210,560,0,72,.4),S_(96,270,2,71,'تخيّل ترجع تطلع','لكل مشوار بنفسك!'),S_(118,280,t[1]+8,t[2]-6,'ليش تتعب','حالك؟'),S_(124,290,t[4]+22,t[5]-1,'*مشوارك','علينا',style='slam',st=6),Scrim(210,600,t[5]+16,t[5]+58,.45),S_(116,270,t[5]+18,t[5]+58,'ونسيت الخبز؟','*جبناه!',style='slam',st=4),S_(84,280,t[5]+60,t[6]+99,'الخبز وقع بالريل…','*لمحته؟',st=3),Scrim(210,560,t[5]+58,t[6]+99,.45),Scrim(1230,1700,t[5]+40,t[6]+99,.55),Pill(1330,t[5]+44)];return c,L,T,dict(bloom=.45,sat=1.05)
+        T=[Scrim(150,520,0,72,.4),S_(96,235,2,71,'تخيّل ترجع تطلع','لكل مشوار بنفسك!'),Scrim(150,480,t[1],t[2],.55),S_(112,240,t[1]+8,t[2]-6,'ليش تتعب حالك؟'),Scrim(120,480,t[4]+16,t[5],.5),S_(124,250,t[4]+22,t[5]-1,'*مشوارك علينا',style='slam',st=6),Scrim(100,600,t[5]+16,t[6]+99,.8),S_(100,235,t[5]+18,t[5]+52,'ونسيت الخبز؟ *جبناه!',style='slam',st=4),S_(76,215,t[5]+54,t[6]+99,'الخبز وقع بالريل… *لمحته؟',st=3),Pill(195,t[5]+38,False)];return c,L,T,dict(bloom=.45,sat=1.05)
 def ads(n):
     """paid cuts: shorter, message first, one ask"""
     if n=='ADA':
         c=['r1a@50','r1b','r1c','r1e','r1f'];L=[106,96,66,54,102];t=np.cumsum([0]+L)
-        T=[Scrim(210,640,0,102,.5),S_(168,290,1,40,'يا أهل','*التل!',style='slam',st=3),S_(118,300,44,102,'كل محلاتها','*بشنطة *وحدة'),S_(150,330,t[1]+4,t[1]+27,'*أكلك',style='slam'),S_(150,330,t[1]+40,t[1]+58,'*سهرتك',style='slam'),S_(150,330,t[1]+70,t[1]+96,'*حلوياتك',style='slam'),S_(118,300,t[3]+6,t[4]-2,'لباب بيتك',style='wipe'),Scrim(200,560,t[4]+20,t[5],.45),S_(128,290,t[4]+24,t[5]+99,'توصيل','داخل *التل',style='slam',st=6),Scrim(1180,1640,t[4]+44,t[5]+9,.6),Pill(1250,t[4]+50)];return c,L,T,dict(bloom=.45,sat=1.04)
+        T=[Scrim(210,640,0,102,.5),S_(168,290,1,40,'يا أهل','*التل!',style='slam',st=3),S_(118,300,44,102,'تخيّلوها كلها','*بشنطة *وحدة'),S_(150,330,t[1]+4,t[1]+27,'*أكلك',style='slam'),S_(150,330,t[1]+40,t[1]+58,'*سهرتك',style='slam'),S_(150,330,t[1]+70,t[1]+96,'*حلوياتك',style='slam'),S_(118,300,t[3]+6,t[4]-2,'لباب بيتك',style='wipe'),Scrim(120,700,t[4]+20,t[5]+99,.75),S_(128,290,t[4]+24,t[5]+99,'توصيل','داخل *التل',style='slam',st=6),Scrim(1040,1760,t[4]+42,t[5]+99,.88),Pill(1250,t[4]+50)];return c,L,T,dict(bloom=.45,sat=1.04)
     c=['r2a','r2c@30','r2d','r2e','r2f'];L=[54,54,66,90,90];t=np.cumsum([0]+L)
-    T=[Scrim(230,680,0,54,.5),S_(168,290,1,54,'جوعان','*هلق؟',style='slam',st=4),Scrim(230,680,t[1],t[2],.5),S_(124,300,t[1]+3,t[2]-1,'لا تطلع.','*ابعت *رسالة.',style='rise',st=5),Scrim(230,640,t[4],t[5]+99,.5),S_(128,280,t[4]+4,t[5]+99,'شو *عبالك','اليوم؟',style='slam',st=5),Scrim(1180,1640,t[4]+22,t[5]+9,.55),Pill(1270,t[4]+26)];return c,L,T,dict(bloom=.5,sat=1.05)
+    T=[Scrim(230,680,0,54,.5),S_(168,290,1,54,'جوعان','*هلق؟',style='slam',st=4),Scrim(1080,1720,t[1],t[2],.8),S_(124,1190,t[1]+3,t[2]-1,'لا تطلع.','*ابعت *رسالة.',style='rise',st=5),Scrim(200,1080,t[4],t[5]+99,.6),S_(128,270,t[4]+4,t[5]+99,'شو *عبالك','اليوم؟',style='slam',st=5),Pill(700,t[4]+26)];return c,L,T,dict(bloom=.5,sat=1.05)
 PING=26  # frame inside r5d where the notification lands
 def frame(n,i,ed):
     c,L,T,g=ed;k=0;j=i
@@ -99,7 +101,7 @@ def frame(n,i,ed):
     return (np.clip(y,0,1)*255+.5).astype(np.uint8)
 NAMES={'R01':'REEL-01_التل-بين-إيديك','R02':'REEL-02_جوعان-ومالك-خلق','R03':'REEL-03_قصة-هالدراجة','R04':'REEL-04_حلويات-عام','R05':'REEL-05_لو-اختفت-البرايا'}
 EN={'R01':'REEL-01_altall-between-your-hands','R02':'REEL-02_hungry-and-lazy','R03':'REEL-03_the-bike-story','R04':'REEL-04_sweets-general','R05':'REEL-05_a-day-without-albaraya','ADA':'AD-A_awareness','ADB':'AD-B_whatsapp'}
-def enc(out,wav,fps=30,crf=17):return subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(fps),'-i','-','-i',wav,'-af','loudnorm=I=-14:TP=-1.5:LRA=11','-c:v','libx264','-preset','medium','-crf',str(crf),'-profile:v','high','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709:out_range=tv','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-c:a','aac','-b:a','256k','-ar','48000','-shortest','-movflags','+faststart',out],stdin=subprocess.PIPE)
+def enc(out,wav,fps=30,crf=17):return subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(fps),'-i','-','-i',wav,'-af','loudnorm=I=-14:TP=-2.5:LRA=11','-c:v','libx264','-preset','medium','-crf',str(crf+2),'-maxrate','14M','-bufsize','24M','-profile:v','high','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709:out_range=tv','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-c:a','aac','-b:a','256k','-ar','48000','-shortest','-movflags','+faststart',out],stdin=subprocess.PIPE)
 if __name__=='__main__':
     n=sys.argv[1];c,L,T,g=ads(n) if n[0]=='A' else edl(n);ed=(Lazy(c),L,T,g)
     if len(sys.argv)>2:

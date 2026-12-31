@@ -49,12 +49,12 @@ def fillbox(r):
     return p
 def pack(s):
     """box closes, then sinks into the glowing orange bag"""
-    set_world((.12,.10,.12),.04);studio_floor(.12);b,l,h=brand_box(.48);l.rotation_euler.x=-1.9;r,cl,W,H=cbox();fillbox(r);r.scale=(1.12,)*3;gl=point((0,0,h*.55),14,(1,.5,.18),.08)
+    set_world((.12,.10,.12),.04);studio_floor(.12);b,l,h=brand_box(.48);l.rotation_euler.x=-1.9;r,cl,W,H=cbox();kk=fillbox(r).children[0];r.scale=(1.12,)*3;gl=point((0,0,h*.55),14,(1,.5,.18),.08)
     area((-1.0,-1.0,1.5),(0,-.1,.6),.5,26,(1,.90,.78));area((1.2,.3,1.3),(0,0,.5),.3,26,(1,.42,.12),sy=1.2);area((-.9,.9,1.2),(0,0,.5),.3,20,(1,.62,.32),sy=1.2);smoke_card((0,1.6,.6),4,2.4,(1,.42,.13),.12,4,3);c=camera((0,-1,1.4),(0,0,.6),46,3.6,(0,0,.6))
     def fn(f):
-        q=ss(12,30,f);cl.rotation_euler.x=-1.95*(1-q**1.4)-.05*math.sin(pi*min(max((f-30)/5,0),1));dn=ss(36,58,f);r.location=(0,0,lerp(h+.10,.02,dn)+.008*math.sin(f*.1)*(1-dn));r.rotation_euler.z=lerp(-.25,0,ss(0,40,f));l.rotation_euler.x=-1.9*(1-ss(60,72,f)**1.6)-.05*math.sin(pi*min(max((f-72)/5,0),1));gl.data.energy=14*(1-ss(66,72,f))
+        kk.scale=(1,1,1 if f<25.4 else .62);q=ss(12,30,f);cl.rotation_euler.x=-1.95*(1-q**1.4)-.05*math.sin(pi*min(max((f-30)/5,0),1));dn=ss(36,58,f);r.location=(0,0,lerp(h+.10,.02,dn)+.008*math.sin(f*.1)*(1-dn));r.rotation_euler.z=lerp(-.25,0,ss(0,40,f));l.rotation_euler.x=-1.9*(1-ss(60,72,f)**1.6)-.05*math.sin(pi*min(max((f-72)/5,0),1));gl.data.energy=14*(1-ss(66,72,f))
         t=ss(30,80,f);cam_set(c,lerp((.12+.12*f/40,-.95,h+.72),(.45,-1.75,.80),t),lerp((0,-.02,h+.10),(0,0,.27),t),0,lerp((0,-.10,h+.18),(0,-.2,.3),t),.003+.012*math.exp(-max(f-72,0)/2)*(f>=72),f)
-    return fn,[r,cl,l,c],[(gl.data,'energy'),(c.data.dof,'focus_distance')]
+    return fn,[r,cl,l,c,kk],[(gl.data,'energy'),(c.data.dof,'focus_distance')]
 def give(s):
     """courier offers the open bag to camera"""
     set_world((.16,.18,.30),.10);studio_floor(.16);cr,b,l,h=courier4('carry',.42);cr.rotation_euler.z=-pi/2;r,cl,W,H=cbox();r.parent=b;fillbox(r);r.location=(0,0,.175);cl.rotation_euler.x=-1.0;r.scale=(1.0,)*3;cl.scale=(1e-3,)*3;rnd=random.Random(4)

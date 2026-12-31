@@ -4,7 +4,7 @@ import reel08
 from a2 import rm
 def layers(s):
     """cold morning: one more layer on every beat"""
-    set_world((.30,.42,.62),.10);r,L=bundle();r.rotation_euler.z=-pi/2;fl=mat('ff',rough=.35,coat=.2,noisecol=(3,[(.3,(.10,.10,.11)),(.7,(.17,.17,.18))]),bump=(18,.15,.002));mesh('fl',[(-6,-6,0),(6,-6,0),(6,2.2,0),(-6,2.2,0)],[(0,1,2,3)],fl,False);wall_hole(2.2,-6,6,3.6,-.55,.55,0,2.15,mat('wlx',rough=.9,noisecol=(1.5,[(.3,(.22,.24,.27)),(.7,(.30,.32,.35))]),bump=(25,.2,.004)),.2)
+    set_world((.30,.42,.62),.10);mat('bal',(.30,.27,.235),.9,sheen=.4,bump=(200,.8,.002));r,L=bundle();r.rotation_euler.z=-pi/2;fl=mat('ff',rough=.35,coat=.2,noisecol=(3,[(.3,(.10,.10,.11)),(.7,(.17,.17,.18))]),bump=(18,.15,.002));mesh('fl',[(-6,-6,0),(6,-6,0),(6,2.2,0),(-6,2.2,0)],[(0,1,2,3)],fl,False);wall_hole(2.2,-6,6,3.6,-.55,.55,0,2.15,mat('wlx',rough=.9,noisecol=(1.5,[(.3,(.22,.24,.27)),(.7,(.30,.32,.35))]),bump=(25,.2,.004)),.2)
     dv=door_leaf(-.55,2.14,1.1)
     for x in(-.61,.61):box('dj',(.12,.28,2.25),wood_(),(x,2.18,1.12),bevel=.012)
     box('dj',(1.36,.32,.12),wood_(),(0,2.18,2.22),bevel=.012);area((-2.4,-1.4,2.4),(0,0,1),1.2,95,(.72,.86,1));area((2.2,.9,2.4),(0,0,1.2),.5,55,(.80,.90,1),sy=1.4);area((0,-3,.8),(0,0,1),1.5,10,(.8,.9,1),sy=.4);c=camera((0,-3.4,1.25),(0,0,1.02),38,4,(0,-.4,1.1));O=['c1','c2','scarf','hat','m1','m-1','gog'];bt=[8,16,24,32,40,42,48];par=[L[k] for k in O];z0=[Vector(o.location) for o in par]
@@ -64,7 +64,7 @@ def stare(s,ar=False):
     from street import street;street(seed=12);r,L=bundle();r.location=(-.05,-3.0,0) if not ar else (-.62,-3.35,0);r.rotation_euler.z=pi/2 if not ar else pi/2-.35
     for o in list(bpy.data.objects):
         if o.name.startswith(('sw','road','line','ln')) or (o.name.startswith('bld') and 0):pass
-    W=mat('wlr',rough=.9,noisecol=(1.5,[(.3,(.10,.10,.11)),(.7,(.15,.15,.16))]),bump=(25,.2,.004));wall_hole(-2.0,-3,3,3.4,-.80,.80,0,2.35,W,.25);mesh('fl',[(-3,-9,.03),(3,-9,.03),(3,-1.9,.03),(-3,-1.9,.03)],[(0,1,2,3)],mat('ff2',(.05,.045,.04),.18,coat=.4,rough_noise=(3,.08,.3,.4,.6)),False)
+    W=mat('wlr',rough=.9,noisecol=(1.5,[(.3,(.10,.10,.11)),(.7,(.15,.15,.16))]),bump=(25,.2,.004));wall_hole(-2.0,-3,3,4.4,-.80,.80,0,2.35,W,.25);mesh('fl',[(-3,-9,.03),(3,-9,.03),(3,-1.9,.03),(-3,-1.9,.03)],[(0,1,2,3)],mat('ff2',(.05,.045,.04),.18,coat=.4,rough_noise=(3,.08,.3,.4,.6)),False)
     for x in(-.86,.86):box('dj',(.12,.36,2.45),wood_(),(x,-2.0,1.22),bevel=.012)
     box('dj',(1.90,.40,.12),wood_(),(0,-2.0,2.41),bevel=.012);E_,st=rainbox(900,((-2.2,2.2),(-1.7,5),(-.1,4)),9);area((0,-1.7,3.0),(0,-2.6,1.0),1.0,30,(.70,.84,1)).visible_camera=False;area((-1.9,-5.6,2.6),(0,-3,1.1),1.2,(70 if not ar else 34),(.62,.78,1) if not ar else (1,.8,.6)).visible_camera=False;smoke_card((0,20,2.4),14,8,(.5,.65,.9) if not ar else (1,.5,.2),.12,3,2);area((0,14,5),(0,0,1),2.2,520,(.55,.75,1) if not ar else (1,.55,.24));ex=[];K=[]
     if ar:
@@ -79,7 +79,7 @@ def stare(s,ar=False):
 def comeback(s):return stare(s,True)
 def bread_(s):
     """the lid opens: he even brought the bread"""
-    studio_floor(.14);b,l,h=brand_box(.46);p=bread(None);p.scale=(1.15,)*3;p.location=(0,0,.20);area((-1.0,-1.0,1.5),(0,-.1,.5),.5,26,(1,.90,.78));area((1.2,.3,1.3),(0,0,.4),.3,26,(1,.42,.12),sy=1.2);area((-.9,.9,1.2),(0,0,.4),.3,22,(1,.62,.32),sy=1.2);sm=smoke_card((0,.0,.85),.6,.6,(1,.80,.58),.28,4,4);gl=point((0,0,.25),0,(1,.55,.22),.08);smoke_card((0,1.7,.6),4,2.4,(1,.42,.13),.12,4,3);rnd=random.Random(3)
+    studio_floor(.14);b,l,h=brand_box(.46);p=bread(None);[setattr(q,'hide_render',True) for q in p.children_recursive if q.name.startswith(('pb','ti'))];p.scale=(1.15,)*3;p.location=(0,0,.20);area((-1.0,-1.0,1.5),(0,-.1,.5),.5,26,(1,.90,.78));area((1.2,.3,1.3),(0,0,.4),.3,26,(1,.42,.12),sy=1.2);area((-.9,.9,1.2),(0,0,.4),.3,22,(1,.62,.32),sy=1.2);sm=smoke_card((0,.0,.85),.6,.6,(1,.80,.58),.28,4,4);gl=point((0,0,.25),0,(1,.55,.22),.08);smoke_card((0,1.7,.6),4,2.4,(1,.42,.13),.12,4,3);rnd=random.Random(3)
     for i in range(14):sphere('bk',.05,emis('bk',(1,.46+rnd.random()*.2,.15),8),None,12,16).location=(rnd.uniform(-2,2),rnd.uniform(4,5),rnd.uniform(.6,3))
     c=camera((0,-1.4,.8),(0,0,.35),48,3.4,(0,-.2,.4))
     def fn(f):

@@ -10,16 +10,16 @@ def foot(im,k):
 def cta(im,y,sz=64):
     words(im,W/2,y,L('للطلب: *واتساب أو *دايركت'),sz*S/1.0*.5*2/2*1.0,700,.6,'c')
 def p1():
-    im=load('giant');im=grad(im,.0,.36,.45,(8,14,30));im=grad(im,.78,1,.62,(10,8,7),False);im=foot(im,2)
-    words(im,W-140,96,L('التل *أقرب'),270,900,.35);words(im,W-140,440,L('مما بتتخيل'),176,900,.35);cta(im,H*.884);return im
+    im=load('giant');im=grad(im,.0,.36,.45,(8,14,30));im=grad(im,.76,.90,.86,(10,8,7),False);im=foot(im,2)
+    words(im,W-150,126,L('التل *أقرب'),248,900,.35);words(im,W-150,446,L('مما بتتخيل'),164,900,.35);cta(im,H*.876,84);return im
 def p2():
-    im=load('feast');im=grad(im,0,.3,.55,(8,6,5));im=grad(im,.84,1,.6,(8,6,5),False);im=foot(im,1);words(im,W/2,96,L('شو *عبالك اليوم؟'),214,900,.4,'c');cta(im,H*.884);return im
+    im=load('feast');im=grad(im,0,.3,.55,(8,6,5));im=grad(im,.84,1,.6,(8,6,5),False);im=foot(im,1);words(im,W/2,96,L('شو *عبالك اليوم؟'),214,900,.4,'c');cta(im,H*.886,78);return im
 def p3():
     im=load('order');im=grad(im,0,.24,.6,(8,6,5));im=grad(im,.74,.97,.90,(12,10,9),False);im=foot(im,0);words(im,W/2,84,L('كل الحكاية *رسالة'),208,900,.4,'c')
     # three steps, right to left
     for i,(n,t) in enumerate((('1','ابعتلنا شو بدك'),('2','حدد موقعك'),('3','استنى طلبك'))):
-        cx=W-(W/3*(i+.5));cx=[W*.815,W*.5,W*.185][i];text(im,(cx,H*.800),n,132,900,OR,'ma',.5);text(im,(cx,H*.864),t,68,700,WW,'ma',.6)
-    words(im,W/2,H*.910,L('واتساب أو دايركت'),52,600,.6,'c');return im
+        cx=W-(W/3*(i+.5));cx=[W*.815,W*.5,W*.185][i];text(im,(cx,H*.786),n,120,900,OR,'ma',.5);text(im,(cx,H*.836),t,68,700,WW,'ma',.6)
+    cta(im,H*.891,70);return im
 if __name__=='__main__':
     O=[];D=sys.argv[1]
     for n,f in (('01_altall-closer',p1),('02_shu-abalak',p2),('03_one-message',p3)):
