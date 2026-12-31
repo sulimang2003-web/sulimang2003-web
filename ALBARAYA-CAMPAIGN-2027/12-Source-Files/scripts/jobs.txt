@@ -1,0 +1,60 @@
+hi_giant giant 1 48 2160 2700
+hi_feast feast 1 48 2160 2700
+hi_order order 1 48 2160 2700
+st_bagp st bagp 1 36 0
+st_bagopen st bagopen 1 36 0
+st_bfast st bfast 1 36 0
+st_topd st topd 1 36 0
+st_shaw st shaw 1 36 0
+st_lunch st lunch 1 36 0
+st_pizz st pizz 1 36 0
+st_ringp st ringp 1 36 0
+st_steps st steps 1 36 0
+st_sign st sign 1 36 0
+st_vorder st vorder 1 36 0
+st_msg st msg 1 36 0
+st_vgiant st vgiant 1 36 0
+st_mkfin st mkfin 1 36 0
+st_mkclay st mkclay 1 36 0
+st_cyc st cycle 1 36 0 3 6 9 12 15
+st_cake a4 cut 1 40 44
+st_track a3 track 1 40 47
+st_drone a1 drone 1 32 128
+st_click a3 click 1 36 50
+st_layers a5 layers 1 40 66
+st_far a2 couch 1 40 30
+st_heroc a3 hero 1 40 118
+st_pour a4 pour 1 40 62
+r1c a1 converge 0 66 66 2 OUT 9
+r5f a5 bread 0 80 90 2 OUT 9
+r4e a4 give 0 80 90 2 OUT 9
+r5b a5 tower 0 72 78 2 OUT 8
+r2d a2 arrive 0 48 66 2 OUT 9
+r5e a5 comeback 0 72 81 2 OUT 8
+r1b a1 pass 0 84 96 2 OUT 9
+r4a a4 pour 0 90 96 2 OUT 9
+r3f a3 track 0 56 60 2 OUT 8
+r2a a2 couch 0 60 60 2 OUT 9
+r2b a2 far 0 54 54 1 OUT 9
+r5a a5 layers 0 70 72 1 OUT 9
+r5d a5 stare 0 90 84 2 OUT 9
+r2e a2 feast 0 100 90 2 OUT 9
+r2c a2 under 0 62 84 2 OUT 9
+r4d a4 pack 0 82 84 2 OUT 9
+r4b a4 cut 0 66 66 2 OUT 9
+r4c a4 rings 0 66 60 1 OUT 9
+r2f a2 lap 0 80 78 2 OUT 9
+r1f reel14 table 22 112 102 2 OUT 8
+r3b a3 helm 0 44 45 2 OUT 9
+r3c a3 click 0 56 54 2 OUT 9
+r3g a3 hero 0 130 144 2 OUT 8
+r1e reel14 house 40 104 54 2 OUT 8
+r3a a3 ign 0 40 45 2 OUT 8
+r3d a3 wheel 0 28 33 2 OUT 8
+r3e a3 tank 0 28 30 2 OUT 8
+r1d reel14 run 0 44 48 2 OUT 8
+r5c a5 forgot 0 58 66 2 OUT 9
+s_boom st boom 22 130 120 2 OUT 9
+s_bmac st bmac 0 64 75 1 OUT 9
+s_coffee st coffee 0 120 150 3 OUT 9
+s_dawn st dawn 0 120 150 3 OUT 8
